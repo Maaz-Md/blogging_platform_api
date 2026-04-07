@@ -62,8 +62,6 @@ app.post('/posts', async (req, res) => {
 
         const post = rows[0];
        
-        
-
         //Response
         res.status(201).json(post);
         
@@ -73,6 +71,87 @@ app.post('/posts', async (req, res) => {
         message: 'Internal server error'
         });
     }
+})
+
+app.put('/posts/:id', async (req, res) => {
+    
+    try {
+        const { id } = req.params;
+        const {title, content, category, tags} = req.body;
+
+        // check for fields only if they are provided
+        if (title !== undefined) {
+            if (typeof title !== 'string' || title.trim() === "") {
+                return res.status(400).json({message: 'Title must be a non-empty string'})
+            }
+        }
+
+        if (content !== undefined) {
+            if (typeof content !== 'string' || content.trim() === "") {
+                return res.status(400).json({message: 'Content must be a non-empty string'});
+            }
+        }
+
+        if (category !== undefined) {
+            if (typeof category !== 'string' || category.trim() === "") {
+                return res.status(400).json({message: 'Category must be a non-empty string' });
+                     
+            }
+        }
+
+        if (tags !== undefined) {
+            if (!Array.isArray(tags) || tags.length === 0) {
+                return res.status(400).json({message: 'Tags must be a non-empty array'});
+                
+            }
+
+            if (!tags.every(tag => typeof tag === 'string' && tag.trim() !== '')) {
+                return res.status(400).json({message: 'Each tag must be a non-empty string'});
+                
+            }
+        }
+
+        //Fetch existing row for partial update
+        const [rows] = await db.query(`SELECT * FROM posts WHERE id = ?`, [id]);
+
+        //Check if the request post is present 
+        if (rows.length === 0) {
+            return res.status(404).json({message: "Post not found"});
+        }
+
+        const existingPost = rows[0];
+
+        const updatedTitle = title ?? existingPost.title;
+        const updatedContent = content ?? existingPost.content;
+        const updatedCategory = category ?? existingPost.category;
+        const updatedTags = tags ?? existingPost.tags;
+
+        //Update query
+        const query = `UPDATE posts 
+                       SET title = ?, content = ?, category = ?, tags = ?, updated_at = CURRENT_TIMESTAMP
+                       WHERE id = ?`
+
+        const values = [updatedTitle, updatedContent, updatedCategory, JSON.stringify(updatedTags), id];
+
+
+        await db.query(query, values)
+
+
+        //Fetch updated row 
+        const [updatedRows] = await db.query(`SELECT * FROM posts WHERE id = ?`, [id]);
+
+        const post = updatedRows[0];
+
+        //Response
+        res.status(200).json(post);
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: 'Internal server error'
+        });
+    }
+
 })
 
 app.listen(3000, () => {

@@ -154,6 +154,79 @@ app.put('/posts/:id', async (req, res) => {
 
 })
 
+app.delete('/posts/:id', async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        //validate id 
+        if (!Number.isInteger(id) || id <= 0 ) {
+            return res.status(400).json({message: "Invalid post id"});
+        }
+
+        const [result] = await db.query('DELETE FROM posts WHERE id = ?', [id]);
+      
+     
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: 'Post not found'
+            });
+        }
+
+        res.status(204).send();
+
+
+    } catch (error) {
+        res.status(500).json({
+        message: 'Internal server error'
+        });
+    }
+})
+
+app.get('/posts/:id', async (req, res) => {
+  try {
+        const id = Number(req.params.id);
+
+        //Validate id
+        if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            message: 'Invalid post ID'
+        });
+        }
+
+        const [result] = await db.query('SELECT * FROM posts WHERE id = ?', [id]);
+        
+        
+        if (result.length === 0) {
+        return res.status(404).json({message: 'Post not found'});
+        }
+
+        res.status(200).json(result[0]);
+
+    } catch (error) {
+        res.status(500).json({
+        message: 'Internal server error'
+        });
+    }
+});
+
+
+app.get('/posts', async (req, res) => {
+  try {
+    const [result] = await db.query('SELECT * FROM posts');
+    
+    if (result.length === 0) {
+        return res.status(200).json({message: "No posts found. Please add one"})
+    }
+
+    res.status(200).json(result);
+
+  } catch (error) {
+    res.status(500).json({
+      message: 'Internal server error'
+    });
+  }
+});
+
 app.listen(3000, () => {
   console.log('Server running on port 3000');
 });

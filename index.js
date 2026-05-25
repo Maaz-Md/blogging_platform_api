@@ -212,7 +212,25 @@ app.get('/posts/:id', async (req, res) => {
 
 app.get('/posts', async (req, res) => {
   try {
-    const [result] = await db.query('SELECT * FROM posts');
+
+    const  { term } = req.query;
+
+    let query = 'SELECT * FROM posts';
+    let values = [];
+
+    if (term) {
+
+      query += ` WHERE title LIKE ? OR content LIKE ? OR category LIKE ?`;
+       
+      const searchTerm = `%${term}%`;
+
+      values.push(searchTerm, searchTerm, searchTerm);
+
+    }
+
+    const [result] = await db.query(query, values);
+
+
     
     if (result.length === 0) {
         return res.status(200).json({message: "No posts found. Please add one"})

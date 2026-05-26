@@ -10,4 +10,3 @@ const db =  mySql.createPool({
 })
 
 module.exports = db;
-

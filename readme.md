@@ -10,6 +10,7 @@ Created a RESTful API with basic CRUD operations for a personal blogging platfor
 - Update posts
 - Delete posts
 - Filter/search blog posts
+- authentication 
 
 ## Installation
 
@@ -28,6 +29,7 @@ DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=your_password
 DB_NAME=blog_db
+JWT_SECRET=your_secret_key
 
 ```
 
@@ -48,28 +50,101 @@ CREATE TABLE posts (
   tags JSON NOT NULL
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  user_id INT NOT NULL;
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+# Create users table;
+  CREATE TABLE users ( 
+  id INT AUTO_INCREMENT PRIMARY KEY, 
+  username VARCHAR(100) NOT NULL, 
+  email VARCHAR(255) NOT NULL UNIQUE, 
+  password VARCHAR(255) NOT NULL 
 );
 
 ```
 
 ## Running the server
-npm start or node index.js
+```bash
+npm start or node index.js 
+```
 
 ## server runs on 
 http://localhost:3000
 
-## endpoint to update, delete and get will be by id  http://localhost:3000/posts/:id 
-example:  http://localhost:3000/posts/5
 
-## endpoint to get all posts
-http://localhost:3000/posts
+## Authentication
 
-## Filtering/Search
+### Register
+
+```
+http://localhost:3000/auth/register
+```
+
+### Login
+
+```
+http://localhost:3000/auth/login
+```
+
+On successful login, a JWT token is returned.
+
+For protected routes, include the token in the Authorization header:
+
+```
+Authorization: Bearer <your_jwt_token>
+```
+
+## API Endpoints
+
+### Public Endpoints
+
+```
+GET /posts
+GET /posts/:id
+```
+
+Example:
+
+```
+http://localhost:3000/posts/5
+```
+
+### Protected Endpoints
+
+```
+POST /posts
+PUT /posts/:id
+DELETE /posts/:id
+```
+
+These endpoints require a valid JWT token.
+
+## Filtering / Search
+
+Search posts by title, content, or category using:
+
+```
+GET /posts?term=tech
+```
+
+Example:
+
+```
 http://localhost:3000/posts?term=tech
+```
 
-This searches for posts where: title contains "tech" or content contains "tech" 
-or category contains "tech" using SQL wildcard search.
+This performs a SQL wildcard search on the `title`, `content`, and `category` fields.
 
+## Authorization
+
+- Only authenticated users can create posts.
+- Users can update or delete only their own posts.
+- All users can view posts without authentication.
+
+## Testing the API
+
+You can test all endpoints using Postman or any API client.
 
 
 

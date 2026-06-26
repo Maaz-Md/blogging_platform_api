@@ -6,6 +6,8 @@ const createPost =  async (req, res) => {
     try {
         const {title, content, category, tags} = req.body;
 
+        const user_id = req.user.id;
+
 
         //check for existence of fields
         if (!title || !content || !category) {
@@ -44,9 +46,9 @@ const createPost =  async (req, res) => {
         }
 
         //SQL part 
-        const query = `INSERT INTO  posts (title, content, category, tags) VALUES(?, ?, ?, ?)`;
+        const query = `INSERT INTO  posts (title, content, category, tags, user_id) VALUES(?, ?, ?, ?, ?)`;
 
-        const values = [title, content, category, JSON.stringify(tags)];
+        const values = [title, content, category, JSON.stringify(tags), user_id];
         
         const [result] = await db.query(query, values);
 
@@ -116,6 +118,12 @@ const updatePost =  async (req, res) => {
 
         const existingPost = rows[0];
 
+        if (existingPost.user_id !== req.user.id) {
+            return res.status(403).json({
+                message: "You are not authorized to update this post"
+            });
+        }
+
         const updatedTitle = title ?? existingPost.title;
         const updatedContent = content ?? existingPost.content;
         const updatedCategory = category ?? existingPost.category;
@@ -160,14 +168,25 @@ const deletePost =  async (req, res) => {
             return res.status(400).json({message: "Invalid post id"});
         }
 
-        const [result] = await db.query('DELETE FROM posts WHERE id = ?', [id]);
-      
-     
-        if (result.affectedRows === 0) {
+        const [posts] = await db.query('SELECT * FROM posts WHERE id = ?', [id]);
+
+        if (posts.length === 0) {
             return res.status(404).json({
                 message: 'Post not found'
             });
         }
+
+        const post = posts[0];
+
+        if (post.user_id !== req.user.id) {
+            return res.status(403).json({
+                message: 'You are not authorized to delete this post'
+        });
+        }
+  
+
+
+        const [result] = await db.query('DELETE FROM posts WHERE id = ?', [id]);
 
         res.status(204).send();
 

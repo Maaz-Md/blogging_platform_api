@@ -2,14 +2,17 @@ const express = require("express");
 
 const postRoutes = require("./routes/postRoutes");
 
+const authRoutes = require("./routes/authRoutes");
+
 
 const app = express();
 
-// middleWare to converts json to js object 
 app.use(express.json());
 
-//middleware for routing
+
 app.use("/posts", postRoutes);
+
+app.use("/auth", authRoutes);
 
 
 app.listen(3000, () => {

@@ -1,4 +1,5 @@
 const express = require("express");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const {
     createPost,
@@ -10,9 +11,9 @@ const {
 
 const router = express.Router();
 
-router.post("/", createPost);
-router.put("/:id", updatePost);
-router.delete("/:id", deletePost);
+router.post("/", authMiddleware, createPost);
+router.put("/:id", authMiddleware, updatePost);
+router.delete("/:id", authMiddleware, deletePost);
 router.get("/:id", getPostById);
 router.get("/", getPost);
 
